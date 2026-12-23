@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Báo giá vé máy bay</title>
+    <style>
+        /* Font Be Vietnam Pro nhúng sẵn (OFL) — đẹp + hỗ trợ đầy đủ tiếng Việt,
+           không phụ thuộc font hệ thống của server. */
+        @page {
+            size: A4;
+            /* Biên trên/dưới ôm sát header/footer để chúng cân giữa mép giấy và
+               line vàng (xem margin của .rule bên dưới). */
+            margin: 37mm 15mm 32mm 15mm;
+            @top-center    { content: element(header); }
+            @bottom-center { content: element(footer); }
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Be Vietnam Pro", sans-serif;
+            font-size: 12.5px;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        /* ── HEADER (letterhead) — lặp trên MỌI trang ────────────────── */
+        .letterhead {
+            position: running(header);
+            width: 100%;
+        }
+        .letterhead table { width: 100%; border-collapse: collapse; }
+        .letterhead td { vertical-align: middle; }
+        /* logo bên trái + spacer bên phải cùng rộng → cột text ở giữa canh đúng
+           tâm trang (không bị lệch vì logo). */
+        .letterhead .logo-cell { width: 86px; }
+        .letterhead .spacer-cell { width: 86px; }
+        .letterhead .center-cell { text-align: center; }
+        .letterhead img.logo { width: 76px; height: auto; display: block; }
+        .letterhead .company-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #c8961f;
+            text-transform: uppercase;
+            letter-spacing: .2px;
+        }
+        .letterhead .company-line { font-size: 10.5px; color: #4b5563; }
+        .letterhead .rule {
+            border-bottom: 2px solid #c8961f;
+            /* text → line = (gần) khoảng cách mép trên → text, để header cân giữa */
+            margin-top: 5mm;
+        }
+
+        /* ── FOOTER (thông tin thanh toán) — lặp trên MỌI trang ───────── */
+        .footer {
+            position: running(footer);
+            width: 100%;
+            font-size: 10.5px;
+            color: #4b5563;
+            text-align: center;
+        }
+        .footer .rule {
+            border-top: 1.5px solid #c8961f;
+            /* line → text = (gần) khoảng cách text → mép dưới, để footer cân giữa */
+            margin-bottom: 5mm;
+        }
+        .footer b { color: #1f2937; font-weight: 600; }
+
+        /* ── BODY: mỗi chuyến = 1 trang ───────────────────────────────── */
+        .page {
+            page-break-inside: avoid;
+            page-break-after: always;
+        }
+        .page.last { page-break-after: auto; }
+
+        .title {
+            text-align: center;
+            font-size: 21px;
+            font-weight: 700;
+            color: #1f2937;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            /* trên: giảm nửa khoảng cách line vàng header → BÁO GIÁ.
+               dưới: khoảng cách BÁO GIÁ → Kính gửi. */
+            margin-top: 1mm;
+            margin-bottom: 30px;
+        }
+
+        /* Bảng thông tin: label (cột trái) in nghiêng, value (cột phải) in đậm
+           & thẳng hàng. Các dòng cách đều nhau. */
+        table.info { width: 100%; border-collapse: collapse; }
+        table.info td {
+            padding: 0 0 9px 0;
+            vertical-align: top;
+            font-size: 12.5px;
+        }
+        table.info td.lbl {
+            width: 40mm;
+            white-space: nowrap;
+            padding-right: 5mm;
+            font-style: italic;     /* label in nghiêng */
+            font-weight: 400;
+            color: #111827;
+        }
+        table.info td.val {
+            font-weight: 700;       /* value in đậm, thẳng hàng theo cột */
+            color: #111827;
+        }
+
+        /* Điều kiện vé: thụt vào, có dấu "+" đầu dòng, vừa đậm vừa nghiêng. */
+        .cond-item {
+            margin-bottom: 9px;
+            padding-left: 16px;
+            text-indent: -11px;
+            font-weight: 700;
+            font-style: italic;
+            color: #111827;
+        }
+
+        .ticket-face {
+            margin-top: 16px;
+            text-align: center;
+        }
+        /* Ảnh co vừa trong 1 trang A4, giữ đúng tỉ lệ (không ép rộng để tránh
+           ảnh lớn bị tràn/không hiển thị). */
+        .ticket-face img {
+            max-width: 100%;
+            max-height: 135mm;
+            width: auto;
+            height: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="letterhead">
+    <table>
+        <tr>
+            <td class="logo-cell"><img class="logo" src="{{logo}}" alt="logo"/></td>
+            <td class="center-cell">
+                <div class="company-name">CÔNG TY TNHH DU LỊCH 247 CÙNG BAY</div>
+                <div class="company-line">Đ/c: M4/58, Khu Phố 6, Phường Tân Triều, Thành phố Đồng Nai, Việt Nam</div>
+                <div class="company-line">Mst: 3603357220&nbsp;&nbsp;|&nbsp;&nbsp;Tel: 0901639922&nbsp;&nbsp;|&nbsp;&nbsp;Email: 247cungbay@gmail.com</div>
+            </td>
+            <td class="spacer-cell"></td>
+        </tr>
+    </table>
+    <div class="rule"></div>
+</div>
+
+<div class="footer">
+    <div class="rule"></div>
+    <div>Xuất vé Quí Khách vui lòng thanh toán theo thông tin sau:</div>
+    <div>Tên tk: <b>CÔNG TY TNHH DU LỊCH 247 CÙNG BAY</b></div>
+    <div>Số tk: <b>138704070005600</b> - Ngân Hàng TMCP Phát Triển TP. Hồ Chí Minh (HDBANK)</div>
+</div>
+
+{{pages}}
+
+</body>
+</html>

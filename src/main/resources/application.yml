@@ -1,0 +1,108 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# 247 Cung Bay — application config
+# ═══════════════════════════════════════════════════════════════════════════
+
+server:
+  port: 9010   # Khác với originaltaste (9009) để chạy song song cùng server
+
+spring:
+  application:
+    name: 247cungbay
+
+  datasource:
+    # DB name "247cungbay" bắt đầu bằng số - JDBC chấp nhận, MySQL tự quote.
+    url: jdbc:mysql://localhost:3306/247cungbay?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:Hai14031993@@@}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+    open-in-view: false
+    show-sql: false
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  # SMTP outbound (neu VMB can gui mail, hiem khi dung) — dung Gmail 247cungbay
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USER:247cungbay@gmail.com}
+    password: ${MAIL_PASS:rkivdnkmpfftzlna}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# ─── JWT config (BAT BUOC cho ToolsAuthTokenService) ───────────────────────
+# Secret key: base64, decode phai >= 32 bytes (yeu cau cua HS256).
+# Generate 1 key moi tren Windows PowerShell:
+#   $b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+# Copy output -> dan vao secret-key ben duoi.
+# Hoac copy GIONG HET secret-key tu application.yml cu cua originaltaste prod
+# neu muon users tools khong phai re-login.
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET:dSdCsZ3fwiHbRJJK+XsBVLjmw4AAXlCEqp5XCMV+qGo=}
+
+# ─── Tools / VMB config (co defaults nhung nen chi dinh ro) ───────────────
+tools:
+  files:
+    storage-dir: ./data/files
+  media:
+    storage-dir: ./data/media
+  security:
+    jwt-ttl-ms: 2592000000    # 30 ngay. 0 = vinh vien.
+    seed-admin-password: ${TOOLS_ADMIN_PASS:1412}
+    seed-user-password:  ${TOOLS_USER_PASS:123}
+  vmb:
+    storage-dir: ./data/vmb
+    crypto-secret: ${VMB_CRYPTO_SECRET:}     # Generate rieng cho prod
+    totp-secret:   ${VMB_TOTP_SECRET:}       # Generate rieng cho prod
+
+    # ─── IMAP mail fetcher (quet mail ve VMB) ───────────────────────────────
+    mail:
+      enabled: true
+      initial-days: 30                       # Lan dau: lay mail trong 30 ngay
+      fetch-interval-ms: 20000               # Fetch moi 20s
+      connection-max-age-ms: 1500000         # 25 phut thi reconnect
+      host: imap.gmail.com
+      port: 993
+      accounts:
+        - label: 247cungbay
+          email: 247cungbay@gmail.com
+          app-password: "rkivdnkmpfftzlna"
+        # Them account khac neu co:
+        # - label: Kim Yen
+        #   email: DIA-CHI-THU-HAI@gmail.com
+        #   app-password: ${MAIL_KY_APP_PASSWORD:}
+
+# ─── Viettel vInvoice cho VMB (publish hoa don tu tools/vmb) ──────────────
+vmb:
+  vinvoice:
+    enabled: true
+    base-url: https://api-vinvoice.viettel.vn/services/einvoiceapplication/api
+    auth-url: https://api-vinvoice.viettel.vn/auth/login
+    username: "3603357220"
+    password: ${VMB_VINVOICE_PASS:Cungbay@123}
+    supplier-tax-code: "3603357220"
+    template-code: "1/002"
+    invoice-series: "C25MCB"
+    invoice-type: "1"
+
+logging:
+  level:
+    root: INFO
+    vn.cungbay247: INFO
+    org.hibernate.SQL: WARN
